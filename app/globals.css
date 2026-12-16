@@ -6,16 +6,18 @@
   --parchment-soft: #f4ece1;
   --espresso: #3f2c22;
   --espresso-soft: #5c4636;
-  --espresso-muted: #8b7355;
+  --espresso-muted: #6f5a45;
   --card: #fffcf7;
-  --card-border: #e4d8c6;
+  --card-border: #d7c9b4;
   --pill: #e6d9c6;
   --pill-active: #d7c4a8;
-  --deal: #6b5344;
+  --deal: #8b2e1f;
+  --deal-bg: #8b2e1f;
   --badge-used: #8a6a4a;
   --badge-new: #4f6b52;
-  --vs-lower: #3f6b4a;
-  --vs-higher: #a15a4a;
+  --vs-lower: #2f5d3a;
+  --vs-higher: #9a3f32;
+  --star: #b45309;
   --shadow-soft: 0 10px 28px rgba(63, 44, 34, 0.06);
   --radius-card: 18px;
   --radius-pill: 999px;
@@ -83,6 +85,37 @@ input {
 
 .field:focus {
   box-shadow: 0 0 0 2px var(--pill-active);
+}
+
+.deal-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--deal-bg);
+  color: #fffaf4;
+  padding: 0.2rem 0.55rem;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  box-shadow: 0 2px 8px rgba(139, 46, 31, 0.35);
+}
+
+.outline-tag {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1.5px solid var(--espresso-soft);
+  background: rgba(255, 252, 247, 0.9);
+  color: var(--espresso);
+  padding: 0.15rem 0.5rem;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+
+.icon-btn[data-active="true"] {
+  background: rgba(63, 44, 34, 0.1);
+  color: var(--espresso);
 }
 
 .pill {

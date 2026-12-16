@@ -1,10 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import type { Category } from "@/db/schema";
 import type { GalleryItem } from "@/lib/queries";
+
+const REFERENCE_SOURCES = [
+  "Manufacturer list price",
+  "Retailer price",
+  "Estimate",
+] as const;
 
 function dollarsFromCents(cents: number | null | undefined) {
   if (cents == null) return "";
@@ -19,20 +25,44 @@ function todayInputDate() {
   return `${yyyy}-${mm}-${dd}`;
 }
 
+function mapSourceToDropdown(source: string | null | undefined) {
+  if (!source) return "";
+  const lower = source.toLowerCase();
+  if (lower.includes("estimate")) return "Estimate";
+  if (lower.includes("retail")) return "Retailer price";
+  if (lower.includes("list") || lower.includes("manufacturer")) {
+    return "Manufacturer list price";
+  }
+  return "";
+}
+
 export function ItemForm({
   categories,
   initial,
   onDone,
+  footerSlot,
 }: {
   categories: Category[];
   initial?: GalleryItem | null;
   onDone?: () => void;
+  /** When true, submit button is rendered into Modal footer via render prop pattern — use form id. */
+  footerSlot?: boolean;
 }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [imageUrl, setImageUrl] = useState(initial?.imageUrl ?? "");
   const [uploading, setUploading] = useState(false);
+  const [categoryId, setCategoryId] = useState(
+    initial?.categoryId ?? categories[0]?.id ?? "",
+  );
+
+  const selectedCategory = useMemo(
+    () => categories.find((c) => c.id === categoryId),
+    [categories, categoryId],
+  );
+  const isWatches =
+    (selectedCategory?.name ?? "").toLowerCase() === "watches";
 
   async function onUpload(file: File | undefined) {
     if (!file) return;
@@ -55,29 +85,40 @@ export function ItemForm({
     setPending(true);
     setError(null);
     const form = new FormData(event.currentTarget);
+    const source = String(form.get("referencePriceSource") ?? "");
+    if (!source) {
+      setPending(false);
+      setError("Choose a reference source");
+      return;
+    }
+
     const payload = {
       categoryId: String(form.get("categoryId") ?? ""),
       name: String(form.get("name") ?? ""),
       brand: String(form.get("brand") ?? "") || null,
       reference: String(form.get("reference") ?? "") || null,
       notes: String(form.get("notes") ?? "") || null,
-      roleTag: String(form.get("roleTag") ?? "") || null,
-      movementType: String(form.get("movementType") ?? "") || null,
-      variant: String(form.get("variant") ?? "") || null,
-      sizeNotes: String(form.get("sizeNotes") ?? "") || null,
-      caseDiameterMm: form.get("caseDiameterMm")
-        ? Number(form.get("caseDiameterMm"))
+      roleTag: isWatches ? String(form.get("roleTag") ?? "") || null : null,
+      movementType: isWatches
+        ? String(form.get("movementType") ?? "") || null
         : null,
-      caseThicknessMm: form.get("caseThicknessMm")
-        ? Number(form.get("caseThicknessMm"))
-        : null,
+      variant: isWatches ? String(form.get("variant") ?? "") || null : null,
+      sizeNotes: null,
+      caseDiameterMm:
+        isWatches && form.get("caseDiameterMm")
+          ? Number(form.get("caseDiameterMm"))
+          : null,
+      caseThicknessMm:
+        isWatches && form.get("caseThicknessMm")
+          ? Number(form.get("caseThicknessMm"))
+          : null,
       imageUrl: imageUrl || null,
-      shortLink: String(form.get("shortLink") ?? "") || null,
+      shortLink: initial?.shortLink ?? null,
       alertPriceDollars: form.get("alertPriceDollars")
         ? Number(form.get("alertPriceDollars"))
         : null,
       referencePriceDollars: Number(form.get("referencePriceDollars")),
-      referencePriceSource: String(form.get("referencePriceSource") ?? ""),
+      referencePriceSource: source,
       referencePriceDate: String(form.get("referencePriceDate") ?? ""),
       verified: form.get("verified") === "on",
     };
@@ -108,19 +149,19 @@ export function ItemForm({
 
   if (categories.length === 0) {
     return (
-      <p className="text-sm text-[var(--espresso-muted)]">
+      <p className="text-sm text-[var(--espresso-soft)]">
         Create a category first, then add items.
       </p>
     );
   }
 
-  const defaultCategoryId = initial?.categoryId ?? categories[0]!.id;
+  const formId = initial ? "edit-item-form" : "new-item-form";
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
+    <form id={formId} onSubmit={onSubmit} className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block space-y-1 text-sm sm:col-span-2">
-          <span className="font-medium text-[var(--espresso-soft)]">Name *</span>
+          <span className="font-medium text-[var(--espresso)]">Name *</span>
           <input
             name="name"
             required
@@ -129,13 +170,12 @@ export function ItemForm({
           />
         </label>
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--espresso-soft)]">
-            Category *
-          </span>
+          <span className="font-medium text-[var(--espresso)]">Category *</span>
           <select
             name="categoryId"
             required
-            defaultValue={defaultCategoryId}
+            value={categoryId}
+            onChange={(e) => setCategoryId(e.target.value)}
             className="field"
           >
             {categories.map((category) => (
@@ -146,20 +186,7 @@ export function ItemForm({
           </select>
         </label>
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--espresso-soft)]">Role</span>
-          <select
-            name="roleTag"
-            defaultValue={initial?.roleTag ?? ""}
-            className="field"
-          >
-            <option value="">—</option>
-            <option value="Everyday">Everyday</option>
-            <option value="Dress">Dress</option>
-            <option value="Sport">Sport</option>
-          </select>
-        </label>
-        <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--espresso-soft)]">Brand</span>
+          <span className="font-medium text-[var(--espresso)]">Brand</span>
           <input
             name="brand"
             defaultValue={initial?.brand ?? ""}
@@ -167,9 +194,7 @@ export function ItemForm({
           />
         </label>
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--espresso-soft)]">
-            Reference
-          </span>
+          <span className="font-medium text-[var(--espresso)]">Reference #</span>
           <input
             name="reference"
             defaultValue={initial?.reference ?? ""}
@@ -177,7 +202,7 @@ export function ItemForm({
           />
         </label>
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--espresso-soft)]">
+          <span className="font-medium text-[var(--espresso)]">
             Reference price (USD) *
           </span>
           <input
@@ -191,19 +216,25 @@ export function ItemForm({
           />
         </label>
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--espresso-soft)]">
+          <span className="font-medium text-[var(--espresso)]">
             Reference source *
           </span>
-          <input
+          <select
             name="referencePriceSource"
             required
-            defaultValue={initial?.referencePriceSource ?? ""}
-            placeholder="e.g. Tissot US list"
+            defaultValue={mapSourceToDropdown(initial?.referencePriceSource)}
             className="field"
-          />
+          >
+            <option value="">Select source…</option>
+            {REFERENCE_SOURCES.map((source) => (
+              <option key={source} value={source}>
+                {source}
+              </option>
+            ))}
+          </select>
         </label>
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--espresso-soft)]">
+          <span className="font-medium text-[var(--espresso)]">
             Reference date *
           </span>
           <input
@@ -219,7 +250,7 @@ export function ItemForm({
           />
         </label>
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--espresso-soft)]">
+          <span className="font-medium text-[var(--espresso)]">
             Alert price (USD)
           </span>
           <input
@@ -231,71 +262,76 @@ export function ItemForm({
             className="field"
           />
         </label>
-        <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--espresso-soft)]">
-            Short link / domain
-          </span>
-          <input
-            name="shortLink"
-            defaultValue={initial?.shortLink ?? ""}
-            className="field"
-          />
-        </label>
-        <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--espresso-soft)]">
-            Diameter (mm)
-          </span>
-          <input
-            name="caseDiameterMm"
-            type="number"
-            min="0"
-            step="0.1"
-            defaultValue={initial?.caseDiameterMm ?? ""}
-            className="field"
-          />
-        </label>
-        <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--espresso-soft)]">
-            Thickness (mm)
-          </span>
-          <input
-            name="caseThicknessMm"
-            type="number"
-            min="0"
-            step="0.1"
-            defaultValue={initial?.caseThicknessMm ?? ""}
-            className="field"
-          />
-        </label>
-        <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--espresso-soft)]">
-            Movement
-          </span>
-          <select
-            name="movementType"
-            defaultValue={initial?.movementType ?? ""}
-            className="field"
-          >
-            <option value="">—</option>
-            <option value="quartz">quartz</option>
-            <option value="automatic">automatic</option>
-            <option value="unknown">unknown</option>
-          </select>
-        </label>
-        <label className="block space-y-1 text-sm">
-          <span className="font-medium text-[var(--espresso-soft)]">
-            Variant / dial
-          </span>
-          <input
-            name="variant"
-            defaultValue={initial?.variant ?? ""}
-            className="field"
-          />
-        </label>
+
+        {isWatches ? (
+          <>
+            <label className="block space-y-1 text-sm">
+              <span className="font-medium text-[var(--espresso)]">Role</span>
+              <select
+                name="roleTag"
+                defaultValue={initial?.roleTag ?? ""}
+                className="field"
+              >
+                <option value="">—</option>
+                <option value="Everyday">Everyday</option>
+                <option value="Dress">Dress</option>
+                <option value="Sport">Sport</option>
+              </select>
+            </label>
+            <label className="block space-y-1 text-sm">
+              <span className="font-medium text-[var(--espresso)]">
+                Diameter (mm)
+              </span>
+              <input
+                name="caseDiameterMm"
+                type="number"
+                min="0"
+                step="0.1"
+                defaultValue={initial?.caseDiameterMm ?? ""}
+                className="field"
+              />
+            </label>
+            <label className="block space-y-1 text-sm">
+              <span className="font-medium text-[var(--espresso)]">
+                Thickness (mm)
+              </span>
+              <input
+                name="caseThicknessMm"
+                type="number"
+                min="0"
+                step="0.1"
+                defaultValue={initial?.caseThicknessMm ?? ""}
+                className="field"
+              />
+            </label>
+            <label className="block space-y-1 text-sm">
+              <span className="font-medium text-[var(--espresso)]">Movement</span>
+              <select
+                name="movementType"
+                defaultValue={initial?.movementType ?? ""}
+                className="field"
+              >
+                <option value="">—</option>
+                <option value="quartz">quartz</option>
+                <option value="automatic">automatic</option>
+                <option value="unknown">unknown</option>
+              </select>
+            </label>
+            <label className="block space-y-1 text-sm">
+              <span className="font-medium text-[var(--espresso)]">
+                Variant / dial
+              </span>
+              <input
+                name="variant"
+                defaultValue={initial?.variant ?? ""}
+                className="field"
+              />
+            </label>
+          </>
+        ) : null}
+
         <label className="block space-y-1 text-sm sm:col-span-2">
-          <span className="font-medium text-[var(--espresso-soft)]">
-            Image URL
-          </span>
+          <span className="font-medium text-[var(--espresso)]">Image URL</span>
           <input
             value={imageUrl}
             onChange={(e) => setImageUrl(e.target.value)}
@@ -304,7 +340,7 @@ export function ItemForm({
           />
         </label>
         <label className="block space-y-1 text-sm sm:col-span-2">
-          <span className="font-medium text-[var(--espresso-soft)]">
+          <span className="font-medium text-[var(--espresso)]">
             Or upload image
           </span>
           <input
@@ -312,11 +348,11 @@ export function ItemForm({
             accept="image/*"
             disabled={uploading}
             onChange={(e) => void onUpload(e.target.files?.[0])}
-            className="block w-full text-sm text-[var(--espresso-muted)]"
+            className="block w-full text-sm text-[var(--espresso-soft)]"
           />
         </label>
         <label className="block space-y-1 text-sm sm:col-span-2">
-          <span className="font-medium text-[var(--espresso-soft)]">Notes</span>
+          <span className="font-medium text-[var(--espresso)]">Notes</span>
           <textarea
             name="notes"
             rows={3}
@@ -328,34 +364,67 @@ export function ItemForm({
           <input
             name="verified"
             type="checkbox"
-            defaultChecked={initial?.verified ?? true}
+            defaultChecked={initial ? initial.verified : false}
           />
-          <span>Reference verified</span>
+          <span className="font-medium text-[var(--espresso)]">
+            Reference verified
+          </span>
         </label>
       </div>
 
       {imageUrl ? (
         <div className="overflow-hidden rounded-xl border border-[var(--card-border)] bg-[var(--parchment-soft)] p-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={imageUrl}
-            alt=""
-            className="mx-auto h-28 object-contain"
-          />
+          <img src={imageUrl} alt="" className="mx-auto h-28 object-contain" />
         </div>
       ) : null}
 
       {error ? (
-        <p className="text-sm text-[var(--vs-higher)]" role="alert">
+        <p className="text-sm font-medium text-[var(--vs-higher)]" role="alert">
           {error}
         </p>
       ) : null}
 
-      <div className="flex justify-end gap-2">
-        <button type="submit" className="pill" disabled={pending || uploading}>
-          {pending ? "Saving…" : initial ? "Save item" : "Create item"}
+      {!footerSlot ? (
+        <div className="flex justify-end gap-2">
+          <button type="submit" className="pill" disabled={pending || uploading}>
+            {pending ? "Saving…" : initial ? "Save item" : "Create item"}
+          </button>
+        </div>
+      ) : (
+        <button
+          type="submit"
+          form={formId}
+          className="sr-only"
+          tabIndex={-1}
+          aria-hidden
+        >
+          Submit
         </button>
-      </div>
+      )}
+
+      {footerSlot ? (
+        <div id={`${formId}-footer-actions`} className="hidden" />
+      ) : null}
+
+      {/* Expose pending state for sticky footer via data attribute */}
+      <input type="hidden" data-pending={pending || uploading ? "1" : "0"} />
     </form>
+  );
+}
+
+export function ItemFormFooter({
+  formId,
+  label,
+}: {
+  formId: string;
+  label: string;
+}) {
+  return (
+    <div className="flex justify-end">
+      <button type="submit" form={formId} className="pill">
+        {label}
+      </button>
+    </div>
   );
 }

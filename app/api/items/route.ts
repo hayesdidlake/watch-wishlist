@@ -34,6 +34,8 @@ export async function POST(request: Request) {
     .values({
       id,
       ...fields,
+      priority: false,
+      archivedAt: null,
       lastCheckedAt: null,
       placeholderBestPriceCents: null,
       conditionBadge: null,

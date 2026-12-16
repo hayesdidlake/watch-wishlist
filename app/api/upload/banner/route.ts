@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     db.insert(settings)
       .values({
         id: "default",
-        pageTitle: "Wishlist",
+        pageTitle: "Watch Wishlist",
         bannerImageUrl: url,
         sourcesJson: "{}",
         cadenceHours: 6,

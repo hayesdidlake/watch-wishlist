@@ -33,6 +33,8 @@ export const items = sqliteTable("items", {
   roleTag: text("role_tag"), // Everyday | Dress | Sport
   status: text("status").notNull().default("wanted"), // wanted | watching | bought
   verified: integer("verified", { mode: "boolean" }).notNull().default(true),
+  priority: integer("priority", { mode: "boolean" }).notNull().default(false),
+  archivedAt: text("archived_at"),
   movementType: text("movement_type"), // quartz | automatic | unknown
   variant: text("variant"),
   sizeNotes: text("size_notes"),
@@ -40,10 +42,11 @@ export const items = sqliteTable("items", {
   caseDiameterMm: real("case_diameter_mm"),
   caseThicknessMm: real("case_thickness_mm"),
   imageUrl: text("image_url"),
+  /** Derived from best listing domain when available; not user-edited. */
   shortLink: text("short_link"),
   /** Starting alert / target price in USD cents (notifications + detail edit). */
   alertPriceCents: integer("alert_price_cents"),
-  /** Retail/list reference price in USD cents (required on create). */
+  /** Retail/list reference price in USD cents (required on create). ≠ alert. */
   referencePriceCents: integer("reference_price_cents").notNull(),
   referencePriceSource: text("reference_price_source").notNull(),
   referencePriceDate: text("reference_price_date").notNull(),

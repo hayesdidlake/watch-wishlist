@@ -4,7 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { CategoryForm } from "@/components/categories/CategoryForm";
-import { ItemForm } from "@/components/items/ItemForm";
+import {
+  ItemForm,
+  ItemFormFooter,
+} from "@/components/items/ItemForm";
 import { BookmarkIcon, GiftIcon, SparklesIcon } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/Modal";
 import type { Category } from "@/db/schema";
@@ -25,7 +28,7 @@ export function Sidebar({
     <>
       <aside className="animate-fade-up flex w-full flex-col gap-4 lg:w-[280px] lg:shrink-0 [animation-delay:140ms]">
         <section className="soft-card p-4">
-          <h2 className="mb-3 text-sm font-semibold tracking-wide text-[var(--espresso-muted)]">
+          <h2 className="mb-3 text-sm font-semibold tracking-wide text-[var(--espresso-soft)]">
             Databases
           </h2>
           <ul className="space-y-2">
@@ -34,7 +37,7 @@ export function Sidebar({
                 href="/categories"
                 className="flex items-center gap-2 rounded-xl px-2 py-2 text-sm font-medium transition-colors hover:bg-[var(--parchment-soft)]"
               >
-                <BookmarkIcon className="h-4 w-4 text-[var(--espresso-soft)]" />
+                <BookmarkIcon className="h-4 w-4 text-[var(--espresso)]" />
                 Categories
               </Link>
             </li>
@@ -43,7 +46,7 @@ export function Sidebar({
                 href="#gallery"
                 className="flex items-center gap-2 rounded-xl px-2 py-2 text-sm font-medium transition-colors hover:bg-[var(--parchment-soft)]"
               >
-                <GiftIcon className="h-4 w-4 text-[var(--espresso-soft)]" />
+                <GiftIcon className="h-4 w-4 text-[var(--espresso)]" />
                 Items
               </a>
             </li>
@@ -51,7 +54,7 @@ export function Sidebar({
         </section>
 
         <section className="soft-card p-4">
-          <h2 className="mb-3 text-sm font-semibold tracking-wide text-[var(--espresso-muted)]">
+          <h2 className="mb-3 text-sm font-semibold tracking-wide text-[var(--espresso-soft)]">
             Quick Actions
           </h2>
           <div className="flex flex-col gap-2">
@@ -73,7 +76,7 @@ export function Sidebar({
         </section>
 
         <section className="soft-card p-4">
-          <h2 className="mb-3 text-sm font-semibold tracking-wide text-[var(--espresso-muted)]">
+          <h2 className="mb-3 text-sm font-semibold tracking-wide text-[var(--espresso-soft)]">
             Bought
           </h2>
           <div className="pill mb-3 inline-flex">
@@ -81,7 +84,7 @@ export function Sidebar({
             Bought
           </div>
           {bought.length === 0 ? (
-            <p className="text-sm text-[var(--espresso-muted)]">
+            <p className="text-sm font-medium text-[var(--espresso-soft)]">
               No purchases yet.
             </p>
           ) : (
@@ -92,8 +95,8 @@ export function Sidebar({
                     href={`/items/${item.id}`}
                     className="flex items-center justify-between gap-2 rounded-lg px-1 py-1 text-sm transition-colors hover:bg-[var(--parchment-soft)]"
                   >
-                    <span className="truncate">{item.name}</span>
-                    <span className="shrink-0 text-[var(--espresso-muted)]">
+                    <span className="truncate font-medium">{item.name}</span>
+                    <span className="shrink-0 font-semibold tabular-nums text-[var(--espresso-soft)]">
                       {formatUsdFromCents(item.pricePaidCents)}
                     </span>
                   </Link>
@@ -117,10 +120,12 @@ export function Sidebar({
         title="New item"
         onClose={() => setItemOpen(false)}
         wide
+        footer={<ItemFormFooter formId="new-item-form" label="Create item" />}
       >
         <ItemForm
           categories={categories}
           onDone={() => setItemOpen(false)}
+          footerSlot
         />
       </Modal>
     </>

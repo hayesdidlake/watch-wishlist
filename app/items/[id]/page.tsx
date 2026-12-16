@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { ArchiveItemButton } from "@/components/items/ArchiveItemButton";
 import { BoughtControls } from "@/components/items/BoughtControls";
-import { DeleteItemButton } from "@/components/items/DeleteItemButton";
 import { ItemEditPanel } from "@/components/items/ItemEditPanel";
+import { PriorityStar } from "@/components/items/PriorityStar";
 import { formatUsdFromCents } from "@/lib/money";
 import { getCategories, getItemById } from "@/lib/queries";
 
@@ -42,9 +43,12 @@ export default async function ItemDetailPage({
             {item.roleTag ? ` · ${item.roleTag}` : ""}
             {item.status === "bought" ? " · Bought" : ""}
           </p>
-          <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold text-[var(--espresso)]">
-            {item.name}
-          </h1>
+          <div className="flex items-start justify-between gap-3">
+            <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold text-[var(--espresso)]">
+              {item.name}
+            </h1>
+            <PriorityStar itemId={item.id} priority={item.priority} />
+          </div>
           <p className="text-[var(--espresso-soft)]">
             {[item.brand, item.reference].filter(Boolean).join(" · ")}
           </p>
@@ -87,7 +91,10 @@ export default async function ItemDetailPage({
           <ItemEditPanel item={item} categories={categories} />
 
           <div className="pt-2">
-            <DeleteItemButton itemId={item.id} />
+            <ArchiveItemButton
+              itemId={item.id}
+              archived={Boolean(item.archivedAt)}
+            />
           </div>
 
           <p className="pt-2 text-sm text-[var(--espresso-muted)]">
