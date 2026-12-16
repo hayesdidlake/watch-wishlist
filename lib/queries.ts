@@ -7,6 +7,7 @@ import {
   listings,
   priceSnapshots,
   settings,
+  type Category,
   type Item,
 } from "@/db/schema";
 
@@ -93,4 +94,17 @@ export function getItemById(id: string): GalleryItem | undefined {
 
 export function getBoughtItems(): GalleryItem[] {
   return getGalleryItems().filter((item) => item.status === "bought");
+}
+
+export function getCategories(): Category[] {
+  const db = ensureDbReady();
+  return db
+    .select()
+    .from(categories)
+    .orderBy(asc(categories.sortOrder), asc(categories.name))
+    .all();
+}
+
+export function getWantedItems(): GalleryItem[] {
+  return getGalleryItems().filter((item) => item.status !== "bought");
 }
