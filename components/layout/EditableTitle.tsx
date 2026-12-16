@@ -12,7 +12,7 @@ export function EditableTitle({ initialTitle }: { initialTitle: string }) {
   const router = useRouter();
 
   async function save(next: string) {
-    const trimmed = next.trim() || "Wishlist";
+    const trimmed = next.trim() || "Watch Wishlist";
     setTitle(trimmed);
     setEditing(false);
     await fetch("/api/settings", {
@@ -38,7 +38,7 @@ export function EditableTitle({ initialTitle }: { initialTitle: string }) {
               setEditing(false);
             }
           }}
-          className="w-full max-w-xl rounded-xl border border-[var(--card-border)] bg-[var(--card)] px-3 py-2 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-[var(--espresso)] outline-none ring-[var(--pill-active)] focus:ring-2 sm:text-4xl"
+          className="w-full max-w-2xl rounded-xl border border-[var(--card-border)] bg-[var(--card)] px-3 py-2 font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight text-[var(--espresso)] outline-none ring-[var(--pill-active)] focus:ring-2 sm:text-5xl"
           aria-label="Page title"
           disabled={pending}
         />
@@ -46,7 +46,7 @@ export function EditableTitle({ initialTitle }: { initialTitle: string }) {
         <button
           type="button"
           onClick={() => setEditing(true)}
-          className="text-left font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-[var(--espresso)] transition-opacity hover:opacity-80 sm:text-4xl"
+          className="text-left font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight text-[var(--espresso)] transition-opacity hover:opacity-80 sm:text-5xl"
           title="Click to edit title"
         >
           {title}

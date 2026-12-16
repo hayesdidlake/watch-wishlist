@@ -14,7 +14,7 @@ const body = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "Wishlist",
+  title: "Watch Wishlist",
   description: "Personal watch wishlist and price tracker",
 };
 

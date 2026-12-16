@@ -2,11 +2,13 @@ import { asc, eq } from "drizzle-orm";
 
 import { ensureDbReady } from "@/lib/db-ready";
 import {
+  adapterRuns,
   categories,
   items,
   listings,
   priceSnapshots,
   settings,
+  type Category,
   type Item,
 } from "@/db/schema";
 
@@ -16,6 +18,7 @@ export type GalleryListing = {
   shippingCents: number | null;
   condition: string | null;
   isDeal: boolean;
+  url: string | null;
 };
 
 export type GalleryItem = Item & {
@@ -34,7 +37,7 @@ export function getSettings() {
   return (
     row ?? {
       id: "default",
-      pageTitle: "Wishlist",
+      pageTitle: "Watch Wishlist",
       bannerImageUrl: "/banner-placeholder.svg",
       sourcesJson: "{}",
       cadenceHours: 6,
@@ -73,6 +76,7 @@ export function getGalleryItems(): GalleryItem[] {
         shippingCents: l.shippingCents,
         condition: l.condition,
         isDeal: l.isDeal,
+        url: l.url,
       }));
     const history = allSnapshots
       .filter((s) => s.itemId === row.item.id)
@@ -87,10 +91,42 @@ export function getGalleryItems(): GalleryItem[] {
   });
 }
 
+function notArchived(item: GalleryItem) {
+  return item.archivedAt == null;
+}
+
 export function getItemById(id: string): GalleryItem | undefined {
   return getGalleryItems().find((item) => item.id === id);
 }
 
 export function getBoughtItems(): GalleryItem[] {
-  return getGalleryItems().filter((item) => item.status === "bought");
+  return getGalleryItems().filter(
+    (item) => item.status === "bought" && notArchived(item),
+  );
+}
+
+export function getCategories(): Category[] {
+  const db = ensureDbReady();
+  return db
+    .select()
+    .from(categories)
+    .orderBy(asc(categories.sortOrder), asc(categories.name))
+    .all();
+}
+
+export function getWantedItems(): GalleryItem[] {
+  return getGalleryItems().filter(
+    (item) => item.status !== "bought" && notArchived(item),
+  );
+}
+
+export function hasRealAdapterRun(): boolean {
+  const db = ensureDbReady();
+  const rows = db.select().from(adapterRuns).all();
+  return rows.some(
+    (run) =>
+      run.status === "ok" &&
+      run.adapter !== "placeholder" &&
+      run.adapter !== "demo",
+  );
 }

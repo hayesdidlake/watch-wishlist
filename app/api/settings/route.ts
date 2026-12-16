@@ -29,7 +29,7 @@ export async function PATCH(request: Request) {
     db.insert(settings)
       .values({
         id: "default",
-        pageTitle: parsed.data.pageTitle ?? "Wishlist",
+        pageTitle: parsed.data.pageTitle ?? "Watch Wishlist",
         bannerImageUrl:
           parsed.data.bannerImageUrl ?? "/banner-placeholder.svg",
         sourcesJson: "{}",

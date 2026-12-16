@@ -1,8 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { ArchiveItemButton } from "@/components/items/ArchiveItemButton";
+import { BoughtControls } from "@/components/items/BoughtControls";
+import { ItemEditPanel } from "@/components/items/ItemEditPanel";
+import { PriorityStar } from "@/components/items/PriorityStar";
 import { formatUsdFromCents } from "@/lib/money";
-import { getItemById } from "@/lib/queries";
+import { getCategories, getItemById } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +18,7 @@ export default async function ItemDetailPage({
   const { id } = await params;
   const item = getItemById(id);
   if (!item) notFound();
+  const categories = getCategories();
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6">
@@ -32,14 +37,18 @@ export default async function ItemDetailPage({
             className="mx-auto h-full max-h-80 object-contain"
           />
         </div>
-        <div className="space-y-3 p-6">
+        <div className="space-y-4 p-6">
           <p className="text-sm uppercase tracking-wide text-[var(--espresso-muted)]">
             {item.categoryName}
             {item.roleTag ? ` · ${item.roleTag}` : ""}
+            {item.status === "bought" ? " · Bought" : ""}
           </p>
-          <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold text-[var(--espresso)]">
-            {item.name}
-          </h1>
+          <div className="flex items-start justify-between gap-3">
+            <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold text-[var(--espresso)]">
+              {item.name}
+            </h1>
+            <PriorityStar itemId={item.id} priority={item.priority} />
+          </div>
           <p className="text-[var(--espresso-soft)]">
             {[item.brand, item.reference].filter(Boolean).join(" · ")}
           </p>
@@ -64,7 +73,7 @@ export default async function ItemDetailPage({
                 {formatUsdFromCents(item.alertPriceCents)}
               </dd>
               <dd className="text-[var(--espresso-muted)]">
-                Notifications only (editable in Phase 3)
+                Notifications only (live alerts in Phase 4)
               </dd>
             </div>
             <div>
@@ -76,9 +85,21 @@ export default async function ItemDetailPage({
               <dd>{item.movementType ?? "—"}</dd>
             </div>
           </dl>
-          <p className="pt-4 text-sm text-[var(--espresso-muted)]">
-            Full detail UI (listings, history chart, editable alert) arrives in
-            Phase 3.
+
+          <BoughtControls item={item} />
+
+          <ItemEditPanel item={item} categories={categories} />
+
+          <div className="pt-2">
+            <ArchiveItemButton
+              itemId={item.id}
+              archived={Boolean(item.archivedAt)}
+            />
+          </div>
+
+          <p className="pt-2 text-sm text-[var(--espresso-muted)]">
+            Listings table, history chart, and live price checks arrive in Phase
+            3.
           </p>
         </div>
       </article>

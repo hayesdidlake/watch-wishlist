@@ -54,4 +54,11 @@ This app is **local-only / single-user** with **no authentication**. A **passwor
 - Minimal `/items/[id]` placeholder pages
 - Thin stubs for price adapters, ntfy notifier, and scheduler (no live eBay/cron/notify)
 
-Later phases add CRUD, eBay pricing, scheduling, and notifications.
+## Phase 2
+
+- Category and item create / edit / delete (sidebar Quick Actions + `/categories`)
+- Item image upload or URL paste; banner upload unchanged
+- Create/edit requires reference price, source, and date
+- Mark bought with price paid; Bought panel in sidebar; undo purchase from item detail
+
+Later phases add eBay pricing, scheduling, and notifications.

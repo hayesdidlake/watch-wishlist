@@ -40,22 +40,7 @@ type SeedWatch = {
   createdAt: string;
 };
 
-function referenceSourceFor(
-  brand: string,
-  verified: boolean,
-): string {
-  if (brand === "Tissot") {
-    return verified ? "Tissot US list" : "Estimate (Tissot US list)";
-  }
-  if (brand === "Orient") {
-    return verified ? "Orient USA" : "Estimate (Orient USA)";
-  }
-  if (brand === "Seiko") {
-    return verified ? "Seiko boutique" : "Seiko estimate";
-  }
-  return verified ? "Retail list" : "Estimate (seed)";
-}
-
+/** referencePrice ≠ alertPrice — retail/list figures from Hayes Phase 2 fixes. */
 const WATCHES: SeedWatch[] = [
   {
     name: "Seiko Essentials blue",
@@ -64,8 +49,8 @@ const WATCHES: SeedWatch[] = [
     notes: "dial: blue",
     roleTag: "Everyday",
     alertDollars: 175,
-    referenceDollars: 175,
-    referenceSource: referenceSourceFor("Seiko", true),
+    referenceDollars: 265,
+    referenceSource: "Seiko list, estimate",
     verified: true,
     movementType: "quartz",
     variant: "blue",
@@ -86,8 +71,8 @@ const WATCHES: SeedWatch[] = [
     notes: "35mm; dial blue; quartz",
     roleTag: "Everyday",
     alertDollars: 350,
-    referenceDollars: 350,
-    referenceSource: referenceSourceFor("Tissot", true),
+    referenceDollars: 450,
+    referenceSource: "Tissot US list",
     verified: true,
     movementType: "quartz",
     variant: "blue",
@@ -108,8 +93,8 @@ const WATCHES: SeedWatch[] = [
     notes: "35mm; dial green; quartz",
     roleTag: "Everyday",
     alertDollars: 350,
-    referenceDollars: 350,
-    referenceSource: referenceSourceFor("Tissot", true),
+    referenceDollars: 450,
+    referenceSource: "Tissot US list",
     verified: true,
     movementType: "quartz",
     variant: "green",
@@ -130,8 +115,8 @@ const WATCHES: SeedWatch[] = [
     notes: "40mm; dial blue; quartz; verify",
     roleTag: "Everyday",
     alertDollars: 340,
-    referenceDollars: 340,
-    referenceSource: referenceSourceFor("Tissot", false),
+    referenceDollars: 450,
+    referenceSource: "estimate, unverified",
     verified: false,
     movementType: "quartz",
     variant: "blue",
@@ -152,8 +137,8 @@ const WATCHES: SeedWatch[] = [
     notes: "40mm; dial green; quartz; verify",
     roleTag: "Everyday",
     alertDollars: 340,
-    referenceDollars: 340,
-    referenceSource: referenceSourceFor("Tissot", false),
+    referenceDollars: 450,
+    referenceSource: "estimate, unverified",
     verified: false,
     movementType: "quartz",
     variant: "green",
@@ -174,8 +159,8 @@ const WATCHES: SeedWatch[] = [
     notes: "bracelet",
     roleTag: "Dress",
     alertDollars: 180,
-    referenceDollars: 180,
-    referenceSource: referenceSourceFor("Orient", true),
+    referenceDollars: 230,
+    referenceSource: "Orient USA list",
     verified: true,
     movementType: "automatic",
     variant: null,
@@ -196,8 +181,8 @@ const WATCHES: SeedWatch[] = [
     notes: "dial blue; verify size",
     roleTag: "Dress",
     alertDollars: 300,
-    referenceDollars: 300,
-    referenceSource: referenceSourceFor("Seiko", false),
+    referenceDollars: 450,
+    referenceSource: "estimate, unverified",
     verified: false,
     movementType: "automatic",
     variant: "blue",
@@ -218,8 +203,8 @@ const WATCHES: SeedWatch[] = [
     notes: "40mm; dial blue; verify",
     roleTag: "Dress",
     alertDollars: 280,
-    referenceDollars: 280,
-    referenceSource: referenceSourceFor("Tissot", false),
+    referenceDollars: 350,
+    referenceSource: "estimate, unverified",
     verified: false,
     movementType: "quartz",
     variant: "blue",
@@ -240,8 +225,8 @@ const WATCHES: SeedWatch[] = [
     notes: "40mm; dial green; verify",
     roleTag: "Dress",
     alertDollars: 280,
-    referenceDollars: 280,
-    referenceSource: referenceSourceFor("Tissot", false),
+    referenceDollars: 350,
+    referenceSource: "estimate, unverified",
     verified: false,
     movementType: "quartz",
     variant: "green",
@@ -262,8 +247,8 @@ const WATCHES: SeedWatch[] = [
     notes: "red dial; verify other dials",
     roleTag: "Sport",
     alertDollars: 290,
-    referenceDollars: 290,
-    referenceSource: referenceSourceFor("Orient", false),
+    referenceDollars: 375,
+    referenceSource: "list",
     verified: false,
     movementType: "automatic",
     variant: "red",
@@ -284,8 +269,8 @@ const WATCHES: SeedWatch[] = [
     notes: "40mm; dial black; quartz",
     roleTag: "Sport",
     alertDollars: 350,
-    referenceDollars: 350,
-    referenceSource: referenceSourceFor("Tissot", true),
+    referenceDollars: 450,
+    referenceSource: "list",
     verified: true,
     movementType: "quartz",
     variant: "black",
@@ -300,6 +285,18 @@ const WATCHES: SeedWatch[] = [
     createdAt: "2025-12-15T15:00:00.000Z",
   },
 ];
+
+function bestListingTotal(watch: SeedWatch): number | null {
+  const totals: number[] = [];
+  if (watch.usedListing) {
+    totals.push(watch.usedListing.price + watch.usedListing.shipping);
+  }
+  if (watch.newListing) {
+    totals.push(watch.newListing.price + watch.newListing.shipping);
+  }
+  if (totals.length === 0) return null;
+  return Math.min(...totals);
+}
 
 function dollarsToCents(dollars: number) {
   return Math.round(dollars * 100);
@@ -362,10 +359,10 @@ export function seedDatabase({ force = false }: { force?: boolean } = {}) {
         ? `/watches/${watch.variant}.svg`
         : "/watches/placeholder.svg";
 
-    const placeholderBest =
-      watch.usedListing?.price ??
-      watch.newListing?.price ??
-      watch.referenceDollars;
+    const bestTotal = bestListingTotal(watch);
+    const placeholderBest = bestTotal ?? watch.referenceDollars;
+    const isDeal =
+      bestTotal != null && bestTotal < watch.referenceDollars;
 
     db.insert(items)
       .values({
@@ -378,6 +375,8 @@ export function seedDatabase({ force = false }: { force?: boolean } = {}) {
         roleTag: watch.roleTag,
         status: "wanted",
         verified: watch.verified,
+        priority: false,
+        archivedAt: null,
         movementType: watch.movementType,
         variant: watch.variant,
         sizeNotes: watch.sizeNotes,
@@ -396,7 +395,7 @@ export function seedDatabase({ force = false }: { force?: boolean } = {}) {
           : watch.newListing
             ? "New"
             : null,
-        isDeal: placeholderBest < watch.referenceDollars * 0.95,
+        isDeal,
         createdAt: watch.createdAt,
         updatedAt: stamp,
       })
@@ -446,13 +445,14 @@ export function seedDatabase({ force = false }: { force?: boolean } = {}) {
           source: "placeholder",
           externalId: `${watch.reference}-${listing.condition}`.toLowerCase(),
           title: `${watch.brand} ${watch.reference} (${listing.condition})`,
-          url: `https://example.com/${watch.reference}`,
+          url: `https://${watch.shortLink}/${watch.reference}`,
           priceCents: dollarsToCents(listing.price),
           currency: "USD",
           condition: listing.condition,
           sellerRating: 99.2,
           shippingCents: dollarsToCents(listing.shipping),
-          isDeal: listing.price + listing.shipping < watch.referenceDollars,
+          isDeal:
+            listing.price + listing.shipping < watch.referenceDollars,
           scrapedAt: lastCheckedAt,
           rawJson: null,
         })
@@ -490,7 +490,7 @@ export function seedDatabase({ force = false }: { force?: boolean } = {}) {
     db.insert(settings)
       .values({
         id: "default",
-        pageTitle: "Wishlist",
+        pageTitle: "Watch Wishlist",
         bannerImageUrl: "/banner-placeholder.svg",
         sourcesJson: JSON.stringify({
           ebay: true,
