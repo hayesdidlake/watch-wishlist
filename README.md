@@ -48,7 +48,9 @@ This app is **local-only / single-user** with **no authentication**. A **passwor
 ## Phase 1 scope
 
 - App shell matching the parchment/espresso gallery layout
-- Seeded Watches gallery with placeholder prices and Deal / Used|New / Unverified badges
+- Seeded Watches gallery with placeholder listings, Deal / Unverified badges
+- Cards show **vs-retail %** (best total vs `referencePrice`), condition filter (Any / New / Used), size chip, last-checked, and sparkline when history exists
+- `alertPrice` is for notifications / detail only — not gap-to-target on cards
 - Minimal `/items/[id]` placeholder pages
 - Thin stubs for price adapters, ntfy notifier, and scheduler (no live eBay/cron/notify)
 
