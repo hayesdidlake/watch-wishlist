@@ -36,11 +36,20 @@ export const items = sqliteTable("items", {
   movementType: text("movement_type"), // quartz | automatic | unknown
   variant: text("variant"),
   sizeNotes: text("size_notes"),
+  /** Case size for gallery chip (mm). */
+  caseDiameterMm: real("case_diameter_mm"),
+  caseThicknessMm: real("case_thickness_mm"),
   imageUrl: text("image_url"),
   shortLink: text("short_link"),
-  /** Starting alert / target price in USD cents. */
+  /** Starting alert / target price in USD cents (notifications + detail edit). */
   alertPriceCents: integer("alert_price_cents"),
-  /** Phase 1 placeholder gallery price in USD cents. */
+  /** Retail/list reference price in USD cents (required on create). */
+  referencePriceCents: integer("reference_price_cents").notNull(),
+  referencePriceSource: text("reference_price_source").notNull(),
+  referencePriceDate: text("reference_price_date").notNull(),
+  /** Last price-check timestamp (ISO). */
+  lastCheckedAt: text("last_checked_at"),
+  /** Phase 1 placeholder gallery price in USD cents (legacy fallback). */
   placeholderBestPriceCents: integer("placeholder_best_price_cents"),
   conditionBadge: text("condition_badge"), // Used | New
   isDeal: integer("is_deal", { mode: "boolean" }).notNull().default(false),

@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "c8e34136-2ffb-4c1e-a12e-1af032f7e303",
+  "id": "fa5b1b24-0b7e-4d27-ad6a-44d152c07bfd",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "adapter_runs": {
@@ -289,6 +289,20 @@
           "notNull": false,
           "autoincrement": false
         },
+        "case_diameter_mm": {
+          "name": "case_diameter_mm",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "case_thickness_mm": {
+          "name": "case_thickness_mm",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "image_url": {
           "name": "image_url",
           "type": "text",
@@ -306,6 +320,34 @@
         "alert_price_cents": {
           "name": "alert_price_cents",
           "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "reference_price_cents": {
+          "name": "reference_price_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "reference_price_source": {
+          "name": "reference_price_source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "reference_price_date": {
+          "name": "reference_price_date",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "last_checked_at": {
+          "name": "last_checked_at",
+          "type": "text",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false

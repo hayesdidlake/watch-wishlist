@@ -1,10 +1,27 @@
 import { asc, eq } from "drizzle-orm";
 
 import { ensureDbReady } from "@/lib/db-ready";
-import { categories, items, settings, type Item } from "@/db/schema";
+import {
+  categories,
+  items,
+  listings,
+  priceSnapshots,
+  settings,
+  type Item,
+} from "@/db/schema";
+
+export type GalleryListing = {
+  id: string;
+  priceCents: number;
+  shippingCents: number | null;
+  condition: string | null;
+  isDeal: boolean;
+};
 
 export type GalleryItem = Item & {
   categoryName: string;
+  listings: GalleryListing[];
+  priceHistoryCents: number[];
 };
 
 export function getSettings() {
@@ -40,26 +57,38 @@ export function getGalleryItems(): GalleryItem[] {
     .orderBy(asc(items.createdAt))
     .all();
 
-  return rows.map((row) => ({
-    ...row.item,
-    categoryName: row.categoryName,
-  }));
+  const allListings = db.select().from(listings).all();
+  const allSnapshots = db
+    .select()
+    .from(priceSnapshots)
+    .orderBy(asc(priceSnapshots.capturedAt))
+    .all();
+
+  return rows.map((row) => {
+    const itemListings = allListings
+      .filter((l) => l.itemId === row.item.id)
+      .map((l) => ({
+        id: l.id,
+        priceCents: l.priceCents,
+        shippingCents: l.shippingCents,
+        condition: l.condition,
+        isDeal: l.isDeal,
+      }));
+    const history = allSnapshots
+      .filter((s) => s.itemId === row.item.id)
+      .map((s) => s.priceCents);
+
+    return {
+      ...row.item,
+      categoryName: row.categoryName,
+      listings: itemListings,
+      priceHistoryCents: history,
+    };
+  });
 }
 
 export function getItemById(id: string): GalleryItem | undefined {
-  const db = ensureDbReady();
-  const row = db
-    .select({
-      item: items,
-      categoryName: categories.name,
-    })
-    .from(items)
-    .innerJoin(categories, eq(items.categoryId, categories.id))
-    .where(eq(items.id, id))
-    .get();
-
-  if (!row) return undefined;
-  return { ...row.item, categoryName: row.categoryName };
+  return getGalleryItems().find((item) => item.id === id);
 }
 
 export function getBoughtItems(): GalleryItem[] {

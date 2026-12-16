@@ -2,8 +2,10 @@
 
 import { useMemo, useState } from "react";
 
+import { ConditionFilterControl } from "@/components/gallery/ConditionFilter";
 import { ItemCard } from "@/components/gallery/ItemCard";
 import { ViewTabs, type GalleryView } from "@/components/layout/ViewTabs";
+import type { ConditionFilter } from "@/lib/pricing";
 import type { GalleryItem } from "@/lib/queries";
 
 function monthLabel(iso: string) {
@@ -17,6 +19,7 @@ function monthLabel(iso: string) {
 
 export function Gallery({ items }: { items: GalleryItem[] }) {
   const [view, setView] = useState<GalleryView>("all");
+  const [condition, setCondition] = useState<ConditionFilter>("Any");
 
   const monthGroups = useMemo(() => {
     const map = new Map<string, GalleryItem[]>();
@@ -43,6 +46,9 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
   return (
     <div id="gallery" className="min-w-0 flex-1">
       <ViewTabs view={view} onChange={setView} />
+      <div className="mt-3">
+        <ConditionFilterControl value={condition} onChange={setCondition} />
+      </div>
 
       {view === "all" ? (
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -50,6 +56,7 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
             <ItemCard
               key={item.id}
               item={item}
+              conditionFilter={condition}
               style={{ animationDelay: `${100 + index * 40}ms` }}
             />
           ))}
@@ -65,7 +72,11 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
               </h2>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {group.map((item) => (
-                  <ItemCard key={item.id} item={item} />
+                  <ItemCard
+                    key={item.id}
+                    item={item}
+                    conditionFilter={condition}
+                  />
                 ))}
               </div>
             </section>
@@ -82,7 +93,11 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
               </h2>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {group.map((item) => (
-                  <ItemCard key={item.id} item={item} />
+                  <ItemCard
+                    key={item.id}
+                    item={item}
+                    conditionFilter={condition}
+                  />
                 ))}
               </div>
             </section>

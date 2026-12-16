@@ -50,15 +50,21 @@ export default async function ItemDetailPage({
           ) : null}
           <dl className="grid gap-2 pt-2 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-[var(--espresso-muted)]">Placeholder best</dt>
+              <dt className="text-[var(--espresso-muted)]">Reference price</dt>
               <dd className="font-semibold">
-                {formatUsdFromCents(item.placeholderBestPriceCents)}
+                {formatUsdFromCents(item.referencePriceCents)}
+              </dd>
+              <dd className="text-[var(--espresso-muted)]">
+                {item.referencePriceSource}
               </dd>
             </div>
             <div>
               <dt className="text-[var(--espresso-muted)]">Alert price</dt>
               <dd className="font-semibold">
                 {formatUsdFromCents(item.alertPriceCents)}
+              </dd>
+              <dd className="text-[var(--espresso-muted)]">
+                Notifications only (editable in Phase 3)
               </dd>
             </div>
             <div>
