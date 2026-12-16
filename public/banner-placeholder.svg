@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="360" viewBox="0 0 1600 360" role="img" aria-label="Parchment architectural banner placeholder">
+  <defs>
+    <linearGradient id="parchment" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E8DCC8"/>
+      <stop offset="45%" stop-color="#F3EADF"/>
+      <stop offset="100%" stop-color="#DCCFBA"/>
+    </linearGradient>
+    <pattern id="grain" width="120" height="120" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="18" r="1.2" fill="#C9B79A" opacity="0.35"/>
+      <circle cx="68" cy="42" r="1" fill="#BFA888" opacity="0.28"/>
+      <circle cx="96" cy="88" r="1.4" fill="#C9B79A" opacity="0.22"/>
+      <circle cx="34" cy="102" r="0.9" fill="#A89070" opacity="0.2"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="360" fill="url(#parchment)"/>
+  <rect width="1600" height="360" fill="url(#grain)"/>
+
+  <!-- Classical column sketch (left) -->
+  <g fill="none" stroke="#6B5344" stroke-width="2.2" opacity="0.55">
+    <path d="M120 300 V90"/>
+    <path d="M160 300 V90"/>
+    <path d="M100 90 H180"/>
+    <path d="M95 78 H185"/>
+    <path d="M110 300 H170"/>
+    <path d="M105 312 H175"/>
+    <path d="M128 90 Q140 40 152 90"/>
+    <path d="M210 300 V110"/>
+    <path d="M250 300 V110"/>
+    <path d="M190 110 H270"/>
+    <path d="M185 98 H275"/>
+    <path d="M200 300 H260"/>
+    <path d="M218 110 Q230 55 242 110"/>
+  </g>
+
+  <!-- Scroll flourish center -->
+  <g fill="none" stroke="#5C4636" stroke-width="1.8" opacity="0.45">
+    <path d="M520 180 C560 120, 620 120, 660 180 S760 240, 800 180 S880 120, 920 170"/>
+    <path d="M540 200 C590 150, 650 150, 700 200 S800 250, 850 200"/>
+    <path d="M640 140 C655 100, 685 100, 700 140"/>
+    <path d="M760 220 C775 260, 805 260, 820 220"/>
+  </g>
+
+  <!-- Cherub-like flourishes (right) -->
+  <g fill="none" stroke="#6B5344" stroke-width="2" opacity="0.5">
+    <ellipse cx="1280" cy="150" rx="36" ry="44"/>
+    <path d="M1244 150 C1200 120, 1180 180, 1220 200"/>
+    <path d="M1316 150 C1360 120, 1380 180, 1340 200"/>
+    <path d="M1260 120 C1270 90, 1290 90, 1300 120"/>
+    <path d="M1410 280 V100"/>
+    <path d="M1450 280 V100"/>
+    <path d="M1390 100 H1470"/>
+    <path d="M1385 88 H1475"/>
+    <path d="M1400 280 H1460"/>
+    <path d="M1420 100 Q1430 50 1440 100"/>
+  </g>
+
+  <!-- Soft vignette edge -->
+  <rect width="1600" height="360" fill="none" stroke="#C4B49A" stroke-width="8" opacity="0.35"/>
+</svg>
